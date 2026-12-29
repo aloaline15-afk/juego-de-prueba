@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dale Dale a la Piñata</title>
+<style>
+:root{--ink:#21152b;--gold:#ffc52e;--cream:#fff0c7;--green:#27d83c;--red:#f04444;--blue:#168be8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;color:white;background:#15133b;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;color:white;font-weight:900;text-shadow:0 2px 2px #222}
+#app{height:100dvh;min-height:360px;position:relative;overflow:hidden;background:
+radial-gradient(circle at 70% 25%,#344d9b 0 12%,transparent 35%),
+linear-gradient(180deg,#101c59 0%,#34245d 52%,#d16d42 100%)}
+#app:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9%,#ffffff08 9.2% 9.5%),radial-gradient(ellipse at 50% 100%,#ffcb6c55,transparent 45%);pointer-events:none}
+.lights{position:absolute;top:0;left:0;width:100%;height:20%;border-top:4px solid #e8b957;transform:rotate(-2deg);opacity:.9}
+.lights:after{content:"✦   ✦    ✦     ✦    ✦    ✦";display:block;color:#ffe58a;font-size:clamp(18px,3vw,34px);letter-spacing:4vw;text-align:center;margin-top:12px;text-shadow:0 0 15px #ffe58a}
+.flags{position:absolute;top:0;left:0;width:100%;height:60px;display:flex;justify-content:space-around;pointer-events:none}
+.flags i{width:8%;height:42px;clip-path:polygon(0 0,100% 0,100% 78%,50% 100%,0 78%);background:#f43b8d;opacity:.9}
+.flags i:nth-child(3n){background:#21c9a2}.flags i:nth-child(3n+1){background:#ffb92d}
+.floor{position:absolute;bottom:-8%;height:38%;width:120%;left:-10%;background:repeating-linear-gradient(0deg,#d77b4b 0 3px,#9e4d3b 4px 6px);transform:perspective(300px) rotateX(25deg);border-top:5px solid #f5b46b;opacity:.8}
+#menu,#shop{position:absolute;inset:0}
+#menu{display:grid;grid-template-columns: minmax(260px,42%) 1fr;align-items:center;padding:3.5vh 4vw 2vh}
+.brand{position:absolute;top:4%;left:4%;font-size:clamp(28px,5vw,64px);font-weight:1000;line-height:.88;letter-spacing:-2px;color:#ffcf36;-webkit-text-stroke:2px #35152d;text-shadow:4px 5px 0 #35152d,0 0 18px #ff9c24;max-width:48%;z-index:2}
+.brand span{display:block;color:#ff4fa5;font-size:1.12em}
+.menu-buttons{display:flex;flex-direction:column;gap:1.2vh;margin-top:13vh;max-width:310px;z-index:3}
+.menu-btn{padding:1.1vh 18px;border:4px solid #24162d;border-radius:20px;background:linear-gradient(#50e94d,#16a92a);font-size:clamp(18px,2.4vw,28px);box-shadow:0 7px 0 #21132b,0 10px 16px #0007;transition:transform .13s,filter .13s; text-align:left}
+.menu-btn:nth-child(2){background:linear-gradient(#ffc83d,#e78b14)}
+.menu-btn:nth-child(3){background:linear-gradient(#c65cff,#7524d0)}
+.menu-btn:nth-child(4){background:linear-gradient(#ff7954,#d7352c)}
+.menu-btn:nth-child(5){background:linear-gradient(#3ec8ff,#0876c8)}
+.menu-btn:active,.menu-btn.selected{transform:scale(1.08);filter:brightness(1.18)}
+.piñata-wrap{position:relative;display:flex;align-items:center;justify-content:center;height:80%;margin-top:7vh}
+.pinata{font-size:clamp(130px,24vw,280px);filter:drop-shadow(0 18px 10px #0008);transform-origin:50% 10%;animation:swing 3s ease-in-out infinite;cursor:pointer;user-select:none;transition:filter .15s}
+.pinata.hit{animation:hit .35s ease}
+@keyframes swing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes hit{0%{transform:rotate(0) scale(1)}35%{transform:rotate(18deg) scale(1.13)}70%{transform:rotate(-12deg) scale(1.08)}100%{transform:rotate(0) scale(1)}}
+.top-actions{position:absolute;right:4%;top:4%;display:flex;gap:10px;z-index:5}
+.small-btn{background:linear-gradient(#ffcf35,#e58c00);border:3px solid #3a1b20;border-radius:16px;padding:10px 16px;font-size:clamp(13px,1.6vw,19px);box-shadow:0 5px 0 #24142a}
+.profile{background:linear-gradient(#38caff,#0877cf);font-size:25px;padding:5px 14px}
+#shop{display:none;padding:4vh 3vw 3vh;overflow:auto;background:#17143c88}
+.shop-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:3vh}
+.shop-title{font-size:clamp(30px,5vw,55px);font-weight:1000;color:#ffcf36;-webkit-text-stroke:2px #35152d;text-shadow:3px 4px #35152d}
+.coinbox{background:#39221c;border:4px solid #eaa52c;border-radius:20px;padding:7px 18px;font-size:clamp(20px,3vw,32px);font-weight:1000}
+.close{background:linear-gradient(#ff6666,#c9192b);border:3px solid #39151d;border-radius:50%;width:48px;height:48px;font-size:26px}
+.items{display:grid;grid-template-columns:repeat(5,minmax(115px,1fr));gap:12px;max-width:1200px;margin:auto}
+.item{background:linear-gradient(145deg,#328ff2,#174bb4);border:4px solid #21162f;border-radius:18px;padding:12px 8px;text-align:center;box-shadow:0 7px 0 #171027;display:flex;flex-direction:column;align-items:center;gap:7px}
+.item h3{font-size:clamp(13px,1.6vw,20px);margin:0;min-height:2.3em}
+.bat{font-size:clamp(42px,7vw,76px);filter:drop-shadow(3px 5px 2px #17213b)}
+.stats{font-size:clamp(12px,1.4vw,17px);font-weight:900;color:#ffeb3d}
+.price{font-size:clamp(17px,2vw,25px);font-weight:1000}
+.item button{width:100%;padding:8px 4px;border-radius:12px;background:linear-gradient(#50ef52,#16a52c);border:3px solid #1d3b24;box-shadow:0 4px 0 #17241d;font-size:clamp(13px,1.4vw,17px)}
+.item button:active,.action:active{transform:scale(1.06)}
+.item .equipped{background:linear-gradient(#ffd34b,#d88b11)}
+.shop-note{text-align:center;font-weight:900;margin-top:2.2vh;text-shadow:2px 2px #2b1421}
+.overlay{position:absolute;inset:0;background:#08091ac9;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.dialog{width:min(620px,94vw);background:linear-gradient(#fff6dc,#ffe4a8);color:#28182a;border:7px solid #f2a91d;border-radius:28px;padding:24px 22px 20px;text-align:center;box-shadow:0 12px 0 #3a1c20,0 20px 45px #0009;position:relative}
+.dialog h2{font-size:clamp(22px,3.2vw,34px);line-height:1.18;margin:6px 0 12px}
+.dialog p{font-size:clamp(16px,2vw,21px);font-weight:800;margin:10px 0}
+.gift{font-size:58px;margin-top:-8px}
+.highlight{color:#d40091}
+.dialog-actions{display:flex;gap:14px;justify-content:center;margin-top:18px}
+.action{min-width:125px;padding:12px 20px;border-radius:16px;border:4px solid #28172b;box-shadow:0 5px 0 #28172b;font-size:clamp(17px,2vw,22px);transition:transform .12s}
+.yes{background:linear-gradient(#51ee4f,#15a92c)}.no{background:linear-gradient(#ff6868,#d51f32)}
+.checkrow{display:flex;justify-content:center;align-items:center;gap:10px;margin:15px 0 4px;font-weight:900;font-size:17px}
+.checkrow input{width:23px;height:23px;accent-color:#19b735}
+.toast{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);background:#24152b;border:3px solid #ffc52e;border-radius:16px;padding:12px 20px;font-weight:900;display:none;z-index:30;text-align:center;width:max-content;max-width:90vw}
+@media(max-width:700px){
+ #menu{grid-template-columns:45% 55%;padding:4vh 3vw}
+ .brand{font-size:clamp(24px,7vw,42px);max-width:58%;top:4%}
+ .menu-buttons{margin-top:18vh;gap:1.5vh}
+ .menu-btn{padding:1.2vh 9px;border-width:3px;border-radius:14px;font-size:clamp(14px,3.3vw,20px)}
+ .piñata-wrap{height:60%;margin-top:12vh}
+ .top-actions{right:2%;top:2%;gap:5px}
+ .small-btn{padding:7px 9px;font-size:11px}
+ .profile{font-size:19px;padding:4px 9px}
+ .items{grid-template-columns:repeat(5,minmax(100px,1fr));overflow-x:auto;padding:5px 3px 15px}
+ .shop-head{margin-bottom:2vh}
+ #shop{padding:2vh 2vw}
+ .dialog{padding:20px 12px 16px;border-width:5px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="lights"></div><div class="flags"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="floor"></div>
+ <section id="menu">
+  <div class="brand">DALE DALE <small style="font-size:.48em;color:#fff;display:block;text-align:center">A LA</small><span>PIÑATA</span></div>
+  <div class="top-actions">
+   <button class="small-btn" onclick="showNotice('El TOP GLOBAL estará disponible próximamente.')">🏆 TOP GLOBAL</button>
+   <button class="small-btn profile" onclick="showNotice('Crear perfil estará disponible próximamente.')" aria-label="Crear perfil">👤＋</button>
+  </div>
+  <div class="menu-buttons">
+   <button class="menu-btn" onclick="openSection('Jugar')">▶ JUGAR</button>
+   <button class="menu-btn" onclick="openShop()">🛒 TIENDA</button>
+   <button class="menu-btn" onclick="openSection('Logros')">🏆 LOGROS</button>
+   <button class="menu-btn" onclick="openSection('Créditos')">ⓘ CRÉDITOS</button>
+   <button class="menu-btn" onclick="openSection('Opciones')">⚙ OPCIONES</button>
+  </div>
+  <div class="piñata-wrap"><div id="pinata" class="pinata" onclick="hitPinata()" title="¡Toca la piñata!">🪅</div></div>
+ </section>
+
+ <section id="shop">
+  <div class="shop-head">
+   <div class="shop-title">🛒 TIENDA</div>
+   <div style="display:flex;align-items:center;gap:10px"><div class="coinbox">🪙 <span id="coins">0</span></div><button class="close" onclick="closeShop()">✕</button></div>
+  </div>
+  <div class="items" id="items"></div>
+  <div class="shop-note">¡Mejora tus bates y rompe más piñatas!</div>
+ </section>
+
+ <div class="overlay" id="giftOverlay">
+  <div class="dialog">
+   <div class="gift">🎁🪙</div>
+   <h2>El creador <span class="highlight">Alioaline</span><br>te depositó <span style="color:#e2a000">150 monedas</span><br>¿Lo aceptas?</h2>
+   <div class="dialog-actions"><button class="action yes" onclick="acceptGift()">✓ Aceptar</button><button class="action no" onclick="rejectGift()">✕ Rechazar</button></div>
+  </div>
+ </div>
+ <div class="overlay" id="confirmOverlay">
+  <div class="dialog">
+   <div class="gift" id="confirmIcon">🏏</div>
+   <h2 id="confirmText">¿Comprar este bate?</h2>
+   <label class="checkrow"><input type="checkbox" id="skipConfirm"> Ya no volver a mencionar</label>
+   <div class="dialog-actions"><button class="action yes" onclick="confirmPurchase()">✓ Sí</button><button class="action no" onclick="cancelPurchase()">✕ No</button></div>
+  </div>
+ </div>
+ <div class="overlay" id="sectionOverlay">
+  <div class="dialog"><div class="gift">🎮</div><h2 id="sectionTitle">Próximamente</h2><p>Esta sección todavía no está activa en esta demostración.</p><div class="dialog-actions"><button class="action yes" onclick="closeSection()">Volver</button></div></div>
+ </div>
+ <div class="toast" id="toast"></div>
+</div>
+<script>
+const bats=[
+ {id:'stone',name:'Piedra',damage:3,price:100,emoji:'🪨'},
+ {id:'iron',name:'Hierro',damage:5,price:300,emoji:'⚒️'},
+ {id:'gold',name:'Oro',damage:8,price:500,emoji:'🥇'},
+ {id:'diamond',name:'Diamante',damage:12,price:700,emoji:'💎'},
+ {id:'ruby',name:'Rubí',damage:18,price:1500,emoji:'❤️'}
+];
+const KEY='daleDalePiñataDemo_v1';
+let state=loadState(),pendingBat=null;
+function loadState(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(KEY)||'{}');
+  return {coins:Number(saved.coins)||0,owned:saved.owned||['wood'],equipped:saved.equipped||'wood',
+   giftHandled:!!saved.giftHandled,skipConfirm:!!saved.skipConfirm};
+ }catch(e){return {coins:0,owned:['wood'],equipped:'wood',giftHandled:false,skipConfirm:false};}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.style.display='none',2400)}
+function showNotice(msg){showToast(msg)}
+function openSection(name){document.querySelectorAll('.menu-btn').forEach(b=>b.classList.remove('selected'));event?.currentTarget?.classList.add('selected');document.getElementById('sectionTitle').textContent=name+' — próximamente';document.getElementById('sectionOverlay').style.display='flex'}
+function closeSection(){document.getElementById('sectionOverlay').style.display='none';document.querySelectorAll('.menu-btn').forEach(b=>b.classList.remove('selected'))}
+function hitPinata(){const p=document.getElementById('pinata');p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit');showToast('¡PUM! 🎉')}
+function openShop(){
+ document.getElementById('menu').style.display='none';document.getElementById('shop').style.display='block';
+ renderShop();if(!state.giftHandled)document.getElementById('giftOverlay').style.display='flex';
+}
+function closeShop(){document.getElementById('giftOverlay').style.display='none';document.getElementById('confirmOverlay').style.display='none';document.getElementById('shop').style.display='none';document.getElementById('menu').style.display='grid'}
+function acceptGift(){state.coins+=150;state.giftHandled=true;save();document.getElementById('giftOverlay').style.display='none';renderShop();showToast('¡Recibiste 150 monedas! 🪙')}
+function rejectGift(){state.giftHandled=true;save();document.getElementById('giftOverlay').style.display='none';showToast('Regalo rechazado. No volverá a aparecer.')}
+function renderShop(){
+ document.getElementById('coins').textContent=state.coins;
+ document.getElementById('items').innerHTML=bats.map(b=>{
+  const owned=state.owned.includes(b.id),equipped=state.equipped===b.id;
+  let label=equipped?'✓ Equipado':owned?'Equipar':'Comprar';
+  return `<article class="item"><h3>Bate de ${b.name}</h3><div class="stats">Daño: ${b.damage}</div><div class="bat">${b.emoji}</div><div class="price">🪙 ${b.price.toLocaleString('es-MX')}</div><button class="${equipped?'equipped':''}" onclick="selectBat('${b.id}')">${label}</button></article>`;
+ }).join('');
+}
+function selectBat(id){
+ const b=bats.find(x=>x.id===id);if(!b)return;
+ if(state.owned.includes(id)){state.equipped=id;save();renderShop();showToast('Bate de '+b.name+' equipado.');return}
+ if(state.coins<b.price){showToast('No tienes suficientes monedas.');return}
+ pendingBat=id;
+ if(state.skipConfirm){completePurchase();return}
+ document.getElementById('confirmText').innerHTML=`¿Comprar Bate de ${b.name}<br>por <span style="color:#d99a00">${b.price.toLocaleString('es-MX')} monedas</span>?`;
+ document.getElementById('confirmIcon').textContent=b.emoji;
+ document.getElementById('skipConfirm').checked=false;
+ document.getElementById('confirmOverlay').style.display='flex';
+}
+function confirmPurchase(){if(document.getElementById('skipConfirm').checked)state.skipConfirm=true;completePurchase()}
+function cancelPurchase(){if(document.getElementById('skipConfirm').checked)state.skipConfirm=true;save();pendingBat=null;document.getElementById('confirmOverlay').style.display='none'}
+function completePurchase(){
+ const b=bats.find(x=>x.id===pendingBat);if(!b)return;
+ if(state.coins<b.price){showToast('No tienes suficientes monedas.');pendingBat=null;document.getElementById('confirmOverlay').style.display='none';return}
+ state.coins-=b.price;if(!state.owned.includes(b.id))state.owned.push(b.id);
+ state.equipped=b.id;save();pendingBat=null;document.getElementById('confirmOverlay').style.display='none';renderShop();showToast('¡Compra exitosa! Bate de '+b.name+' equipado. 🎉');
+}
+renderShop();
+</script>
+</body>
+</html>
